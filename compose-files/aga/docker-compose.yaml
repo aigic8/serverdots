@@ -1,0 +1,15 @@
+services:
+  aga:
+    build: .
+    container_name: aga
+    restart: unless-stopped
+    tty: true
+    ports:
+      - 127.0.0.1:6767:6767
+    environment:
+      - "PASEO_PASSWORD=${PASEO_PASSWORD:?PASEO_PASSWORD is required environment variable}"
+    volumes:
+      - "./v/paseo:/root/.paseo:rw" # source: https://paseo.sh/docs
+      - "./v/pi:/root/.pi/agent:rw" # source: https://pi.dev/docs/latest/containerization
+      - "./v/mcp:/root/.config/mcp:rw" # source: https://pi.dev/packages/pi-mcp-adapter
+      - "./v/ws:/root/ws:rw"
