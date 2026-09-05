@@ -50,6 +50,11 @@ def main():
     _ = run_verbose(
         "/root/.local/bin/uv tool install --python 3.12 stealth-chrome-devtools-mcp==2.1.1 "
     )
+    # The container has no desktop session, so a headed spawn_browser() (the
+    # tool default) raises "cannot display a window". Make headless the
+    # default in the installed package instead (the container is headless by
+    # design; chromium is picked up automatically as the browser).
+    _ = patch_stealth_mcp_headless_default()
 
     node_bin = FNM_DIR / "aliases/default/bin"
     _ = run_verbose(
@@ -61,6 +66,37 @@ def main():
         ["npm", "install", "-g", "@getpaseo/cli"],
         env={**os.environ, "PATH": f"{node_bin}:{os.environ['PATH']}"},
     )
+
+
+def patch_stealth_mcp_headless_default():
+    site_packages = (
+        pathlib.Path.home()
+        / ".local/share/uv/tools/stealth-chrome-devtools-mcp"
+        / "lib/python3.12/site-packages/stealth_chrome_devtools_mcp"
+    )
+    edits = [
+        (
+            site_packages / "embedded" / "models.py",
+            'headless: bool = Field(default=False, description="Run browser in headless mode")',
+            'headless: bool = Field(default=True, description="Run browser in headless mode")',
+        ),
+        (
+            site_packages / "embedded" / "server.py",
+            "    headless: bool = False,",
+            "    headless: bool = True,",
+        ),
+    ]
+    for path, old, new in edits:
+        text = path.read_text(encoding="utf-8")
+        if new in text:
+            continue
+        if old not in text:
+            sys.exit(
+                f"stealth-chrome-devtools-mcp patch target not found in {path}; "
+                "the pinned version may have changed upstream"
+            )
+        path.write_text(text.replace(old, new, 1), encoding="utf-8")
+        _ = print(f"patched {path}: headless default -> True")
 
 
 def install_node():
