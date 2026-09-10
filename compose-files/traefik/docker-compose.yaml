@@ -1,0 +1,25 @@
+services:
+  traefik:
+    image: traefik:v3.7
+    container_name: traefik
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./config/:/etc/traefik/:ro
+      - ./data/certs/:/var/traefik/certs/:rw
+    networks:
+      - frontend
+    environment:
+      - CF_DNS_API_TOKEN=${CF_DNS_API_TOKEN}
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.dashboard.tls=true"
+      - "traefik.http.routers.dashboard.tls.certresolver=cloudflare"
+      - "traefik.http.routers.dashboard.rule=Host(`${TRAEFIK_HOST:? TRAEFIK_HOST environment variable is required}`)"
+      - "traefik.http.routers.dashboard.service=api@internal"
+networks:
+  frontend:
+    external: true

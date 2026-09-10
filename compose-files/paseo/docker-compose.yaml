@@ -13,3 +13,16 @@ services:
       - "./v/pi:/root/.pi/agent:rw" # source: https://pi.dev/docs/latest/containerization
       - "./v/mcp:/root/.config/mcp:rw" # source: https://pi.dev/packages/pi-mcp-adapter
       - "./v/ws:/root/ws:rw"
+    networks:
+      - frontend
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.paseo-https.tls=true"
+      - "traefik.http.routers.paseo-https.tls.certresolver=cloudflare"
+      - "traefik.http.routers.paseo-https.rule=Host(`${PASEO_HOST:? PASEO_HOST env variable is required}`)"
+      - "traefik.http.routers.paseo-https.entrypoints=websecure"
+      - "traefik.http.routers.paseo-https.service=paseo-srv"
+      - "traefik.http.services.paseo-srv.loadbalancer.server.port=6767"
+networks:
+  frontend:
+    external: true
