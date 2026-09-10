@@ -93,9 +93,9 @@ def patch_stealth_mcp_headless_default():
         if old not in text:
             sys.exit(
                 f"stealth-chrome-devtools-mcp patch target not found in {path}; "
-                "the pinned version may have changed upstream"
+                + "the pinned version may have changed"
             )
-        path.write_text(text.replace(old, new, 1), encoding="utf-8")
+        _ = path.write_text(text.replace(old, new, 1), encoding="utf-8")
         _ = print(f"patched {path}: headless default -> True")
 
 

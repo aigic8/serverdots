@@ -1,7 +1,7 @@
 services:
-  aga:
+  paseo:
     build: .
-    container_name: aga
+    container_name: paseo
     restart: unless-stopped
     tty: true
     ports:
