@@ -1,0 +1,26 @@
+name: PR Agent
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+  pull-requests: write
+  contents: read
+
+jobs:
+  pr_agent:
+    # Skip when another bot (e.g. pr-agent itself) comments
+    if: ${{ github.event.sender.type != 'Bot' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: PR Agent
+        uses: Codium-ai/pr-agent@main
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # OpenCode Go subscription credentials (token from GitHub secret)
+          OPENAI__API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          OPENAI__BASE_URL: https://opencode.ai/inference/go/openai/v1
