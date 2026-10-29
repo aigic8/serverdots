@@ -1,0 +1,4 @@
+run:
+	# making sure the directory are owned by the user and not docker
+	mkdir -p ./v/opencode ./v/config ./v/ws
+	docker compose up
