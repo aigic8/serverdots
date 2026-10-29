@@ -1,6 +1,6 @@
 services:
   opencode:
-    image: ghcr.io/sst/opencode:v2.0.0
+    image: ghcr.io/anomalyco/opencode:latest
     container_name: opencode
     restart: unless-stopped
     tty: true
