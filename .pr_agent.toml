@@ -1,6 +1,8 @@
  [config]
  # Model served through the OpenCode Go gateway (see workflow env for base URL)
  model = "openai/glm-5.3-flash"
+ # Do not fall back to a default OpenAI model unavailable on this gateway.
+ fallback_models = []
  response_language = "en"
  max_description_tokens = 500
  max_model_tokens = 32000

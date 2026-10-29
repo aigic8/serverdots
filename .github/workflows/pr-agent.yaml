@@ -18,9 +18,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: PR Agent
-        uses: Codium-ai/pr-agent@main
+        uses: The-PR-Agent/pr-agent@main
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # OpenCode Go subscription credentials (token from GitHub secret)
-          OPENAI__API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-          OPENAI__BASE_URL: https://opencode.ai/inference/go/openai/v1
+          OPENAI__KEY: ${{ secrets.OPENCODE_API_KEY }}
+          OPENAI__API_BASE: https://opencode.ai/inference/go/openai/v1
+          # OpenCode Go requires client identity and a stable conversation ID.
+          LITELLM__EXTRA_HEADERS: >-
+            {"User-Agent": "pr-agent", "x-opencode-session": "pr-agent-${{ github.repository }}-${{ github.event.pull_request.number || github.event.issue.number }}"}
