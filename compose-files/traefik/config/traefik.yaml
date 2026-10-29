@@ -2,7 +2,7 @@ global:
   checkNewVersion: false
   sendAnonymousUsage: false
 log:
-  level: ${TRAEFIK_LOG_LEVEL:-ERROR}
+  level: ERROR
 api:
   dashboard: true
 entryPoints:
