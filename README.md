@@ -1,5 +1,7 @@
 # serverdots
 
+> This README is AI-generated.
+
 Personal server configuration for self-hosted services managed with Docker Compose.
 
 ## Services
