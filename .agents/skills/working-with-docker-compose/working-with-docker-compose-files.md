@@ -36,7 +36,6 @@ When creating a docker compose files note the following items:
         - 'traefik.http.routers.paseo-https.entrypoints=websecure'
         - 'traefik.http.routers.paseo-https.service=paseo-srv'
         - 'traefik.http.services.paseo-srv.loadbalancer.server.port=6767'
-  ```
   networks:
     frontend:
       external: true
