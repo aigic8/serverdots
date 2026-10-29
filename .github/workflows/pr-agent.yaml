@@ -24,3 +24,6 @@ jobs:
           # OpenCode Go subscription credentials (token from GitHub secret)
           OPENAI__API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           OPENAI__BASE_URL: https://opencode.ai/inference/go/openai/v1
+          # Set the completion limit explicitly for the OpenAI-compatible endpoint.
+          # MAX_MODEL_TOKENS controls input budgeting, not request max_tokens.
+          CONFIG__MAX_OUTPUT_TOKENS: "262144"
