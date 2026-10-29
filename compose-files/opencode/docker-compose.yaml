@@ -1,0 +1,42 @@
+services:
+  opencode:
+    image: ghcr.io/sst/opencode:v2.0.0
+    container_name: opencode
+    restart: unless-stopped
+    tty: true
+    ports:
+      - 127.0.0.1:4096:4096
+    environment:
+      # API keys for the providers opencode will use, all are optional but
+      # opencode needs at least one valid key to work
+      - "ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}"
+      - "OPENAI_API_KEY=${OPENAI_API_KEY}"
+      - "GOOGLE_GENERATIVE_AI_API_KEY=${GOOGLE_GENERATIVE_AI_API_KEY}"
+      - "OPENROUTER_API_KEY=${OPENROUTER_API_KEY}"
+      # If authentication is enabled every request must send
+      # `Authorization: Bearer ${OPENCODE_API_KEY}`
+      - "OPENCODE_API_KEY=${OPENCODE_API_KEY:?OPENCODE_API_KEY is required environment variable}"
+      # Username and email for git operations inside the container
+      - "GIT_AUTHOR_NAME=${GIT_AUTHOR_NAME:-opencode}"
+      - "GIT_AUTHOR_EMAIL=${GIT_AUTHOR_EMAIL:-opencode@localhost}"
+      - "GIT_COMMITTER_NAME=${GIT_COMMITTER_NAME:-opencode}"
+      - "GIT_COMMITTER_EMAIL=${GIT_COMMITTER_EMAIL:-opencode@localhost}"
+    volumes:
+      - "./v/opencode:/root/.local/share/opencode:rw" # source: https://opencode.ai/docs/server
+      - "./v/config:/root/.config/opencode:rw" # source: https://opencode.ai/docs/config
+      - "./v/ws:/root/ws:rw"
+    working_dir: /root/ws
+    command: serve --port 4096 --hostname 0.0.0.0
+    networks:
+      - frontend
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.opencode-https.tls=true"
+      - "traefik.http.routers.opencode-https.tls.certresolver=cloudflare"
+      - "traefik.http.routers.opencode-https.rule=Host(`${OPENCODE_HOST:? OPENCODE_HOST environment variable is required}`)"
+      - "traefik.http.routers.opencode-https.entrypoints=websecure"
+      - "traefik.http.routers.opencode-https.service=opencode-srv"
+      - "traefik.http.services.opencode-srv.loadbalancer.server.port=4096"
+networks:
+  frontend:
+    external: true
