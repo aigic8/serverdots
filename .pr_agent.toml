@@ -1,0 +1,12 @@
+ [config]
+ # Model served through the OpenCode Go gateway (see workflow env for base URL)
+ model = "openai/glm-5.3-flash"
+ response_language = "en"
+ max_description_tokens = 500
+ max_model_tokens = 32000
+
+ [pr_reviewer]
+ num_code_suggestions = 3
+
+ [pr_description]
+ publish_labels = false
