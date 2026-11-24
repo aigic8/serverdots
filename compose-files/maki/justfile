@@ -1,0 +1,6 @@
+build-no-cache:
+	docker compose build --no-cache
+run:
+	# making sure the directory are owned by the user and not docker
+	mkdir -p ./v/config ./v/share ./v/state ./v/logs ./v/ws
+	docker compose up -d

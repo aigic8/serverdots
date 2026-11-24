@@ -1,0 +1,43 @@
+services:
+  maki:
+    build: .
+    container_name: maki
+    restart: unless-stopped
+    environment:
+      # API keys for the coding agent CLIs (optional, used by maki).
+      - "ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}"
+      - "OPENAI_API_KEY=${OPENAI_API_KEY:-}"
+      - "GOOGLE_GENERATIVE_AI_API_KEY=${GOOGLE_GENERATIVE_AI_API_KEY:-}"
+      - "OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}"
+      - "GIT_AUTHOR_NAME=${GIT_AUTHOR_NAME:-maki}"
+      - "GIT_AUTHOR_EMAIL=${GIT_AUTHOR_EMAIL:-maki@localhost}"
+      - "GIT_COMMITTER_NAME=${GIT_COMMITTER_NAME:-maki}"
+      - "GIT_COMMITTER_EMAIL=${GIT_COMMITTER_EMAIL:-maki@localhost}"
+
+      # API key Open WebUI authenticates with. Must match the value set in
+      # the openwebui stack.
+      - "OPEN_TERMINAL_API_KEY=${OPEN_TERMINAL_API_KEY:? OPEN_TERMINAL_API_KEY env variable is required}"
+      # Registers maki as a custom ACP agent, launched by Open Terminal as a
+      # child process. https://maki.sh/docs/acp/
+      - "OPEN_TERMINAL_ACP_AGENTS={\"maki\":{\"name\":\"Maki\",\"command\":\"maki acp\"}}"
+      - "MAKI_HOST"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.maki-https.tls=true"
+      - "traefik.http.routers.maki-https.tls.certresolver=cloudflare"
+      - "traefik.http.routers.maki-https.rule=Host(`${MAKI_HOST:? MAKI_HOST env variable is required}`)"
+      - "traefik.http.routers.maki-https.entrypoints=websecure"
+      - "traefik.http.routers.maki-https.service=maki-srv"
+      - "traefik.http.services.maki-srv.loadbalancer.server.port=8000"
+    volumes:
+      - "./v/config:/root/.config/maki:rw"
+      - "./v/share:/root/.local/share/maki:rw"
+      - "./v/state:/root/.local/state/maki:rw"
+      - "./v/logs:/root/.local/logs/maki:rw"
+      - "./v/ws:/root/ws:rw"
+    working_dir: /root/ws
+    networks:
+      - frontend
+networks:
+  frontend:
+    external: true

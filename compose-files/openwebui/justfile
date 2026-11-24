@@ -1,0 +1,4 @@
+run:
+	# making sure the directory are owned by the user and not docker
+	mkdir -p ./v/data
+	docker compose up

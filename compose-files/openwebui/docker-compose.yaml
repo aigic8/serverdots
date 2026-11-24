@@ -1,0 +1,40 @@
+services:
+  open-webui:
+    # Official image. Variants: :main (full), :slim, :cuda, :ollama, :dev
+    # https://docs.openwebui.com/getting-started/quick-start/
+    image: ghcr.io/open-webui/open-webui:slim
+    container_name: open-webui
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:3000:8080
+    extra_hosts:
+      # Lets the container reach Ollama, or anything else, running on the host.
+      - "host.docker.internal:host-gateway"
+    environment:
+      # Fixed signing key so sessions survive container recreation.
+      # Generate with: openssl rand -hex 32
+      - "WEBUI_SECRET_KEY=${WEBUI_SECRET_KEY:?WEBUI_SECRET_KEY is required environment variable}"
+      # Optional Ollama endpoint, defaults to one running on the Docker host.
+      - "OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}"
+      # Open Terminal running inside the maki container, reached over the
+      # shared docker network. OPEN_TERMINAL_API_KEY must match the value
+      # set in the maki stack.
+      - >-
+        TERMINAL_SERVER_CONNECTIONS=[{"id":"maki","name":"Maki","enabled":true,"url":"http://maki:8000","key":"${OPEN_TERMINAL_API_KEY:? OPEN_TERMINAL_API_KEY env variable is required}","auth_type":"bearer","config":{"access_grants":[{"principal_type":"user","principal_id":"*","permission":"read"}]}}]
+    volumes:
+      # Chats, users, settings and uploads. Mount at /app/backend/data, not
+      # /app/backend, which would cover the application code in the image.
+      - "./v/data:/app/backend/data:rw"
+    networks:
+      - frontend
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.openwebui-https.tls=true"
+      - "traefik.http.routers.openwebui-https.tls.certresolver=cloudflare"
+      - "traefik.http.routers.openwebui-https.rule=Host(`${OPENWEBUI_HOST:? OPENWEBUI_HOST environment variable is required}`)"
+      - "traefik.http.routers.openwebui-https.entrypoints=websecure"
+      - "traefik.http.routers.openwebui-https.service=openwebui-srv"
+      - "traefik.http.services.openwebui-srv.loadbalancer.server.port=8080"
+networks:
+  frontend:
+    external: true
