@@ -1,7 +1,6 @@
 ---
-name: working-with-docker-compose-files
-description:
-  info about creating/modifying docker compose files and styles to use
+name: serverdots-docker-compose
+description: a specific skill for this project docker compose files
 ---
 
 When creating a docker compose files note the following items:

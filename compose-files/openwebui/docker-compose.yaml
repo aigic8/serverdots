@@ -35,6 +35,7 @@ services:
       - "traefik.http.routers.openwebui-https.entrypoints=websecure"
       - "traefik.http.routers.openwebui-https.service=openwebui-srv"
       - "traefik.http.services.openwebui-srv.loadbalancer.server.port=8080"
+      - "logs=true"
 networks:
   frontend:
     external: true

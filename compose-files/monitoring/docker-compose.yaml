@@ -1,0 +1,43 @@
+services:
+  vector:
+    image: ghcr.io/vectordotdev/vector:0.63.0-alpine
+    container_name: vector
+    environment:
+      VECTOR_CONFIG: /etc/vector/vector.toml
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./data/vector.toml:/etc/vector/vector.toml:ro
+      - ./data/vector:/var/lib/vector
+    restart: unless-stopped
+    networks:
+      - frontend
+  loki:
+    image: grafana/loki:3.7
+    container_name: loki
+    volumes:
+      - loki-data:/loki
+      - ./data/loki.yaml:/etc/loki/config.yaml:ro
+    restart: unless-stopped
+    labels:
+      - "logs=true"
+  grafana:
+    image: grafana/grafana:13.0
+    container_name: grafana
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./data/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./data/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    networks:
+      - frontend
+    labels:
+      - "logs=true"
+      - "traefik.enable=true"
+      - "traefik.http.routers.grafana-https.tls=true"
+      - "traefik.http.routers.grafana-https.tls.certresolver=cloudflare"
+      - "traefik.http.routers.grafana-https.rule=Host(`${GRAFANA_HOST:? GRAFANA_HOST env variable is required}`)"
+      - "traefik.http.routers.grafana-https.entrypoints=websecure"
+      - "traefik.http.routers.grafana-https.service=grafana-srv"
+      - "traefik.http.services.grafana-srv.loadbalancer.server.port=3000"
+volumes:
+  grafana-data:
+  loki-data:

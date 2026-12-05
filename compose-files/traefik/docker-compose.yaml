@@ -20,6 +20,7 @@ services:
       - "traefik.http.routers.dashboard.tls.certresolver=cloudflare"
       - "traefik.http.routers.dashboard.rule=Host(`${TRAEFIK_HOST:? TRAEFIK_HOST environment variable is required}`)"
       - "traefik.http.routers.dashboard.service=api@internal"
+      - "logs=true"
 networks:
   frontend:
     external: true

@@ -1,0 +1,13 @@
+[sources.docker]
+type = "docker_logs"
+include_labels = ["logs=true"]
+exclude_containers = ["vector"]
+
+[sinks.loki]
+type = "loki"
+inputs = ["docker"]
+encoding.codec = "json"
+endpoint = "http://loki:3100"
+
+[sinks.loki.labels]
+container_name = "{{ container_name }}"

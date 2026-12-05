@@ -1,0 +1,4 @@
+default: dirs
+
+dirs:
+    mkdir -p data/loki data/vector data/grafana/data data/grafana/provisioning data/grafana/dashboards
