@@ -14,6 +14,8 @@ services:
   loki:
     image: grafana/loki:3.7
     container_name: loki
+    networks:
+      - frontend
     volumes:
       - loki-data:/loki
       - ./data/loki.yaml:/etc/loki/config.yaml:ro
@@ -25,7 +27,7 @@ services:
     container_name: grafana
     volumes:
       - grafana-data:/var/lib/grafana
-      - ./data/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-provisioning:/etc/grafana/provisioning:ro
       - ./data/grafana/dashboards:/var/lib/grafana/dashboards:ro
     networks:
       - frontend
@@ -40,4 +42,8 @@ services:
       - "traefik.http.services.grafana-srv.loadbalancer.server.port=3000"
 volumes:
   grafana-data:
+  grafana-provisioning:
   loki-data:
+networks:
+  frontend:
+    external: true

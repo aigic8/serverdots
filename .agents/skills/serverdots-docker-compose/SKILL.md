@@ -39,3 +39,7 @@ When creating a docker compose files note the following items:
     frontend:
       external: true
   ```
+- make sure container logs are on the container's stdout, in structured json
+  format, (link the log file to stdout if that is not the case), and containers
+  have `logs=true` label so their logs would be collected by central log
+  collection using vector
