@@ -14,8 +14,6 @@ services:
       # Fixed signing key so sessions survive container recreation.
       # Generate with: openssl rand -hex 32
       - "WEBUI_SECRET_KEY=${WEBUI_SECRET_KEY:?WEBUI_SECRET_KEY is required environment variable}"
-      # Optional Ollama endpoint, defaults to one running on the Docker host.
-      - "OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}"
       # Open Terminal running inside the maki container, reached over the
       # shared docker network. OPEN_TERMINAL_API_KEY must match the value
       # set in the maki stack.
