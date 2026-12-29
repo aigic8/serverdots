@@ -14,6 +14,7 @@ Compose.
 | `compose-files/paseo`    | Paseo    | Custom container with Paseo, Pi, and development tools          |
 | `compose-files/maki`     | Maki     | ACP coding agent container based on codex-universal               |
 | `compose-files/openwebui` | Open WebUI | Self-hosted chat interface for LLM providers                    |
+| `compose-files/dufs`     | Dufs     | File server with web UI, WebDAV, and upload support             |
 
 Each service is a separate Compose project. The services exposing a web
 interface connect to the external Docker network `frontend`. Maki runs as a
@@ -155,6 +156,23 @@ recreated. Open WebUI publishes an official image, so no local build is
 needed. Traefik serves the configured hostname over HTTPS. The direct service
 port is bound only to localhost on port 3000.
 
+### Start Dufs
+
+In a separate shell, configure the supplied environment template.
+
+```sh
+cd compose-files/dufs
+cp example.env .env
+# Edit .env with your hostname and a strong password.
+just run
+```
+
+`DUFS_HOST` and `DUFS_PASSWORD` are required. The username defaults to `admin`,
+and `DUFS_ALLOW_ALL` defaults to `true`, enabling upload, delete, search, and
+archive operations. Dufs publishes an official image, so no local build is
+needed. Traefik serves the configured hostname over HTTPS, and the container
+exposes no host port.
+
 ## Operation and persistent data
 
 The `just run` recipes create local data directories and run `docker compose up`
@@ -177,9 +195,10 @@ configuration (`v/config`, holding `init.lua`, `permissions.toml`, `mcp.toml`,
 `providers.toml`, `commands/`, `skills/`, and `themes/`), data (`v/share`),
 sessions and auth tokens (`v/state`), and logs (`v/logs`) under its `v/`
 directory. Open WebUI persists chats, users, settings, and uploads in
-`v/data`, mounted at `/app/backend/data` inside the container. Back up these
-directories and Traefik's certificate storage before rebuilding or migrating
-a server.
+`v/data`, mounted at `/app/backend/data` inside the container. Dufs stores its
+served files in `v/data`, mounted at `/data` inside the container. Back up
+these directories and Traefik's certificate storage before rebuilding or
+migrating a server.
 
 Keep `.env` files, API tokens, passwords, certificate data, and runtime
 directories out of commits. Not every service directory has ignore rules, so

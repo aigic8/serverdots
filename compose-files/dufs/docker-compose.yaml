@@ -1,0 +1,29 @@
+services:
+  dufs:
+    image: sigoden/dufs:latest
+    container_name: dufs
+    restart: unless-stopped
+    environment:
+      # Auth rules format: user:pass@/path:rw. Password is required.
+      - "DUFS_AUTH=${DUFS_USERNAME:-admin}:${DUFS_PASSWORD:?DUFS_PASSWORD is required environment variable}@/:rw"
+      # Auth :rw permissions are restricted by global permissions.
+      - "DUFS_ALLOW_ALL=${DUFS_ALLOW_ALL:-true}"
+      # Escape $ for docker compose interpolation. dufs expands the log vars.
+      - 'DUFS_LOG_FORMAT={"time":"$$time_local","addr":"$$remote_addr","uri":"$$request_uri","method":"$$request_method","status":$$status}'
+    volumes:
+      - "./v/data:/data:rw"
+    command: /data
+    networks:
+      - frontend
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.dufs-https.tls=true"
+      - "traefik.http.routers.dufs-https.tls.certresolver=cloudflare"
+      - "traefik.http.routers.dufs-https.rule=Host(`${DUFS_HOST:? DUFS_HOST environment variable is required}`)"
+      - "traefik.http.routers.dufs-https.entrypoints=websecure"
+      - "traefik.http.routers.dufs-https.service=dufs-srv"
+      - "traefik.http.services.dufs-srv.loadbalancer.server.port=5000"
+      - "logs=true"
+networks:
+  frontend:
+    external: true
